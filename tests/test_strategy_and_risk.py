@@ -5,7 +5,7 @@ from the broker, which allows furture robhinhood installtion hopefully.
 """
 import sys
 from pathlib import Path
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -16,7 +16,7 @@ from src.risk.risk_manager import RiskManager, RiskLimits
 
 
 def make_bars(closes):
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     return [
         PriceBar(timestamp=now - timedelta(days=len(closes) - i), open=c, high=c, low=c, close=c, volume=1000)
         for i, c in enumerate(closes)
