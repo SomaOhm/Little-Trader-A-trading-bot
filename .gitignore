@@ -4,6 +4,7 @@ __pycache__/
 venv/
 .venv/
 *.log
-data/
+./data/
+data/trades.db
 .pytest_cache/
 *.egg-info/

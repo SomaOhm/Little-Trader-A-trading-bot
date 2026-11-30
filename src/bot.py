@@ -12,14 +12,14 @@ from dotenv import load_dotenv
 from src.data.market_data import MarketDataFeed
 from src.strategy.mean_reversion import MeanReversionStrategy
 from src.strategy.base import Signal
-from src.risk.risk_manager import RiskManager, RiskLimits
+from src.risk.risk_manager import RiskManager, RiskLimits   
 from src.execution.alpaca_broker import AlpacaBroker
 from src.portfolio.position_store import PositionStore
 
 load_dotenv()
 
-SYMBOLS = ["AAPL", "MSFT", "SPY"]
-TRADE_QTY = 1  # shares per trade -- keep small while paper trading
+SYMBOLS = ["AAPL", "MSFT", "NVDA","VTI","ORCL","GOOG"]
+TRADE_QTY = 5  # shares per trade -- keep small while paper trading
 
 
 def run_once(data_feed, strategy, risk_manager, broker, store) -> None:
@@ -29,12 +29,13 @@ def run_once(data_feed, strategy, risk_manager, broker, store) -> None:
     for symbol in SYMBOLS:
         bars = data_feed.get_recent_bars(symbol)
         signal = strategy.decide(symbol, bars)
+        current_price = bars[-1].close
         print(f"[check] {symbol} @ {current_price:.2f} -> {signal.value}")
 
         if signal == Signal.HOLD:
             continue
 
-        current_price = bars[-1].close
+        
         proposed_value = current_price * TRADE_QTY
 
         if not risk_manager.approve_trade(equity, proposed_value):
@@ -59,7 +60,7 @@ def main() -> None:
     print("Starting trading bot (paper trading)...")
     while True:
         run_once(data_feed, strategy, risk_manager, broker, store)
-        time.sleep(60 * 15)  # check every 15 minutes -- tune later
+        time.sleep(60 * 5)  # check every 15 minutes -- tune later
 
 
 if __name__ == "__main__":
